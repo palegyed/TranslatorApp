@@ -1,0 +1,38 @@
+# Környezeti fájlok
+.env
+backend/.env
+# IDE és editor fájlok
+.vscode/
+.idea/
+*.user
+*.userprefs
+*.suo
+# Általános fájlok
+*.log
+*.pid
+*.DS_Store
+*~
+*.db
+*.bak
+*.tmp
+# Backend
+backend/bin/
+backend/obj/
+backend/out/
+# Frontend
+frontend/node_modules/
+frontend/build/
+frontend/.pnp
+frontend/.pnp.js
+frontend/coverage/
+frontend/.env.local
+frontend/.env.development.local
+frontend/.env.test.local
+frontend/.env.production.local
+# NPM és Yarn logok
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+#Tests
+TranslatorApp.Tests/bin
+TranslatorApp.Tests/obj

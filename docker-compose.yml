@@ -1,0 +1,32 @@
+version: '3.9'
+
+services:
+  translator-backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: translator-backend
+    ports:
+      - "5190:8080"
+    env_file:
+      - backend/.env
+    networks:
+      - translator-net
+
+  translator-frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        REACT_APP_API_URL: ${REACT_APP_API_URL}
+    container_name: translator-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - translator-backend
+    networks:
+      - translator-net
+
+networks:
+  translator-net:
+    driver: bridge

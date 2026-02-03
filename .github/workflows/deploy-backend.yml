@@ -1,0 +1,57 @@
+name: Deploy Backend to Azure Container Apps
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v3
+      with:
+        dotnet-version: 9.0.x
+        dotnet-quality: preview
+
+    - name: Log in to Azure Container Registry
+      run: echo "${{ secrets.AZURE_ACR_PASSWORD }}" | docker login ${{ secrets.AZURE_CONTAINER_REGISTRY }} -u ${{ secrets.AZURE_ACR_USERNAME }} --password-stdin
+
+    - name: Build Docker image
+      run: |
+        docker build -t ${{ secrets.AZURE_CONTAINER_REGISTRY }}/translator-backend:latest ./backend
+
+    - name: Install EF Core CLI
+      run: dotnet tool install --global dotnet-ef
+  
+    - name: Add dotnet tools to PATH
+      run: echo "$HOME/.dotnet/tools" >> $GITHUB_PATH
+
+    - name: Build backend project
+      run: dotnet build ./backend/backend.csproj --configuration Release
+  
+    - name: Apply EF Core Migrations to Azure PostgreSQL
+      run: dotnet ef database update --project ./backend/backend.csproj --connection "${{ secrets.POSTGRES_CONNECTION_STRING }}" || true
+
+    - name: Push Docker image
+      run: |
+        docker push ${{ secrets.AZURE_CONTAINER_REGISTRY }}/translator-backend:latest
+
+    - name: Azure CLI login
+      uses: azure/login@v1
+      with:
+        creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+    - name: Deploy to Azure Container App
+      run: |
+        az containerapp update \
+          --name translator-backend \
+          --resource-group ${{ secrets.AZURE_RESOURCE_GROUP }} \
+          --image ${{ secrets.AZURE_CONTAINER_REGISTRY }}/translator-backend:latest \
+          --set-env-vars FORCE_DEPLOY=$GITHUB_RUN_ID
+          --output none
