@@ -53,5 +53,5 @@ jobs:
           --name translator-backend \
           --resource-group ${{ secrets.AZURE_RESOURCE_GROUP }} \
           --image ${{ secrets.AZURE_CONTAINER_REGISTRY }}/translator-backend:latest \
-          --set-env-vars FORCE_DEPLOY=$GITHUB_RUN_ID
+          --set-env-vars FORCE_DEPLOY=$GITHUB_RUN_ID \
           --output none
