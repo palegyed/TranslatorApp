@@ -59,8 +59,8 @@ This project has been deployed on Microsoft Azure to demonstrate its production-
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/szakdolgozok-siposm/egyedpal-chatgptgoogletranslate.git
-cd egyedpal-chatgptgoogletranslate
+git clone https://github.com/palegyed/TranslatorApp.git
+cd TranslatorApp
 ```
 
 ### 2. Environment Configuration
